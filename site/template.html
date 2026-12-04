@@ -524,6 +524,12 @@
     [data-reveal] { opacity: 1; transform: none; }
     .ff-bar { transform: none; }
   }
+
+/* Opera GX and other forced dark modes: keep the chosen theme. !important beats inline color-scheme written by scripts. */
+:root { color-scheme: only light !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: only dark !important; } }
+:root[data-theme="light"], :root.light { color-scheme: only light !important; }
+:root[data-theme="dark"], :root.dark { color-scheme: only dark !important; }
 </style>
 </head>
 <body>

@@ -63,7 +63,7 @@ export function compass(r = 62) {
     <path d="${ticks}" stroke="${INK}" stroke-width=".9"/>
     ${points.reverse().join('')}
     <text y="${-(r + 22)}" text-anchor="middle" class="ch-cardinal">N</text>
-    <g class="ch-needle" data-needle>
+    <g class="ch-needle" data-needle="">
       <path d="M0 ${-r * 0.86}L${r * 0.07} 0L0 ${r * 0.3}L${-r * 0.07} 0z" fill="var(--ch-red)" stroke="${INK}" stroke-width="1"/>
     </g>
     <circle r="4" fill="var(--ch-paper)" stroke="${INK}" stroke-width="1.4"/>
@@ -151,8 +151,8 @@ export function heroChart(labels) {
     <text x="${HOME[0] - 20}" y="${HOME[1] + 40}" text-anchor="middle" class="ch-label ch-label-home">${labels.home}</text>
   </g>
   ${ports}
-  <g transform="translate(450 236)" data-compass>${compass(54)}</g>
-  <g class="ch-ferry" data-ferry transform="translate(${HOME[0] + 34} ${HOME[1] - 8}) scale(.82)">${ferry()}</g>
+  <g transform="translate(450 236)" data-compass="">${compass(54)}</g>
+  <g class="ch-ferry" data-ferry="" transform="translate(${HOME[0] + 34} ${HOME[1] - 8}) scale(.82)">${ferry()}</g>
   <g class="ch-scale" transform="translate(800 612)">
     <path d="M0 0H160" stroke="${INK}" stroke-width="1.2"/>
     <path d="M0 -4H40V4H0ZM80 -4H120V4H80Z" fill="${INK}"/><path d="M40 -4H80V4H40ZM120 -4H160V4H120Z" fill="var(--ch-paper)" stroke="${INK}" stroke-width=".8"/>

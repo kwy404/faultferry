@@ -400,6 +400,12 @@ function notFound() {
   p { color: var(--ch-faded); font-size: 1.1rem; }
   .ff-home { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1.5px solid var(--ch-ink); background: var(--ch-red); color: var(--ch-on-red); text-decoration: none; font: 600 .8rem ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; box-shadow: 4px 4px 0 var(--ch-ink); }
   :focus-visible { outline: 3px solid var(--ch-red); outline-offset: 3px; }
+
+/* Opera GX and other forced dark modes: keep the chosen theme. !important beats inline color-scheme written by scripts. */
+:root { color-scheme: only light !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: only dark !important; } }
+:root[data-theme="light"], :root.light { color-scheme: only light !important; }
+:root[data-theme="dark"], :root.dark { color-scheme: only dark !important; }
 </style>
 </head>
 <body>
