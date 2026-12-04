@@ -1,6 +1,6 @@
 {
   "name": "faultferry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Serialize JavaScript errors to plain JSON and back, exactly: cause chains with cycles, AggregateError, SuppressedError, DOMException, custom classes and thrown non errors.",
   "keywords": [
     "error",
