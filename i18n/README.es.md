@@ -1,16 +1,16 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="faultferry: envía errores entre procesos y recupéralos intactos" src="assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
+  <img alt="faultferry: envía errores entre procesos y recupéralos intactos" src="../assets/banner-light.svg" width="100%">
 </picture>
 
-[English](README.md) | [Português (Brasil)](README.pt.md) | **Español** | [日本語](README.ja.md)
+[English](../README.md) | [Português (Brasil)](README.pt.md) | **Español** | [日本語](README.ja.md)
 
 [![CI](https://github.com/kwy404/faultferry/actions/workflows/ci.yml/badge.svg)](https://github.com/kwy404/faultferry/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/faultferry.svg)](https://www.npmjs.com/package/faultferry)
 [![gzip size](https://img.shields.io/badge/gzip-4.7%20kB-e5484d.svg)](#tamaño)
-[![dependencies](https://img.shields.io/badge/dependencies-0-2f9e6e.svg)](package.json)
-[![types](https://img.shields.io/badge/types-included-3aa6b9.svg)](index.d.ts)
-[![license](https://img.shields.io/badge/license-MIT-a0673f.svg)](LICENSE)
+[![dependencies](https://img.shields.io/badge/dependencies-0-2f9e6e.svg)](../package.json)
+[![types](https://img.shields.io/badge/types-included-3aa6b9.svg)](../index.d.ts)
+[![license](https://img.shields.io/badge/license-MIT-a0673f.svg)](../LICENSE)
 
 **Serializa errores de JavaScript a JSON plano y deserialízalos de vuelta, sin perder nada.** faultferry conserva la clase, el mensaje, el stack, la cadena de cause (con ciclos), AggregateError, SuppressedError, DOMException, las clases de error propias y los valores lanzados que no son errores, para que puedas enviar errores entre procesos y recuperarlos intactos.
 
@@ -217,4 +217,4 @@ El sitio de `docs/` lo genera `scripts/build-site.mjs` a partir de `site/`. Hech
 
 ## Licencia
 
-[MIT](LICENSE), Alexandre Kohler.
+[MIT](../LICENSE), Alexandre Kohler.

@@ -1,16 +1,16 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="faultferry: エラーをプロセス間で送り、そのままの形で受け取る" src="assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-dark.svg">
+  <img alt="faultferry: エラーをプロセス間で送り、そのままの形で受け取る" src="../assets/banner-light.svg" width="100%">
 </picture>
 
-[English](README.md) | [Português (Brasil)](README.pt.md) | [Español](README.es.md) | **日本語**
+[English](../README.md) | [Português (Brasil)](README.pt.md) | [Español](README.es.md) | **日本語**
 
 [![CI](https://github.com/kwy404/faultferry/actions/workflows/ci.yml/badge.svg)](https://github.com/kwy404/faultferry/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/faultferry.svg)](https://www.npmjs.com/package/faultferry)
 [![gzip size](https://img.shields.io/badge/gzip-4.7%20kB-e5484d.svg)](#サイズ)
-[![dependencies](https://img.shields.io/badge/dependencies-0-2f9e6e.svg)](package.json)
-[![types](https://img.shields.io/badge/types-included-3aa6b9.svg)](index.d.ts)
-[![license](https://img.shields.io/badge/license-MIT-a0673f.svg)](LICENSE)
+[![dependencies](https://img.shields.io/badge/dependencies-0-2f9e6e.svg)](../package.json)
+[![types](https://img.shields.io/badge/types-included-3aa6b9.svg)](../index.d.ts)
+[![license](https://img.shields.io/badge/license-MIT-a0673f.svg)](../LICENSE)
 
 **JavaScript のエラーをプレーンな JSON にシリアライズし、正確に元へ戻します。** faultferry はクラス、メッセージ、stack、cause チェーン (循環を含む)、AggregateError、SuppressedError、DOMException、独自のエラークラス、エラー以外の throw された値を保つので、エラーをプロセス間で送り、そのままの形で受け取れます。
 
@@ -217,4 +217,4 @@ Node.js 18 以降 (CI で 18、20、22、24 を Linux、Windows、macOS 上で�
 
 ## ライセンス
 
-[MIT](LICENSE)、Alexandre Kohler.
+[MIT](../LICENSE)、Alexandre Kohler.

@@ -3,7 +3,7 @@
   <img alt="faultferry: send errors across processes and bring them back whole" src="assets/banner-light.svg" width="100%">
 </picture>
 
-**English** | [Português (Brasil)](README.pt.md) | [Español](README.es.md) | [日本語](README.ja.md)
+**English** | [Português (Brasil)](i18n/README.pt.md) | [Español](i18n/README.es.md) | [日本語](i18n/README.ja.md)
 
 [![CI](https://github.com/kwy404/faultferry/actions/workflows/ci.yml/badge.svg)](https://github.com/kwy404/faultferry/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/faultferry.svg)](https://www.npmjs.com/package/faultferry)
