@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { mascot } from './mascot.mjs';
-import { heroScene, dockScene, chainSpot, stampSpot, shieldSpot, realmSpot, lostScene } from './illustrations.mjs';
+import { heroChart, harbor, flag, buoy, adrift } from './chart.mjs';
 import { strip } from './size.mjs';
 import { highlight, escapeHtml } from '../site/highlight.js';
 
@@ -128,13 +128,9 @@ channel.on('message', (text) => {
 ];
 
 function howto(t) {
-  return HOWTO.map(([key, ico, code, langName], i) => {
+  return HOWTO.map(([key, , code, langName], i) => {
     const body = langName === 'sh' ? `<span class="tk-punct">$</span> ${escapeHtml(code)}` : highlight(code, 'js');
-    return `<article class="ff-card ff-step" data-reveal style="--i:${i}">
-  <div class="ff-step-head"><span class="ff-tile ff-tile-${i}">${icon(ico)}</span><span class="ff-step-n">${i + 1}</span></div>
-  <p>${escapeHtml(t[key])}</p>
-  <div class="ff-win ff-step-win"><div class="ff-win-bar"><span class="ff-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ff-win-title">${langName === 'sh' ? 'terminal' : i === 1 ? 'sender.js' : 'receiver.js'}</span><span class="ff-step-copy"><ff-copy text="${escapeHtml(code)}"></ff-copy></span></div><div class="ff-win-body"><pre class="ff-code"><code>${body}</code></pre></div></div>
-</article>`;
+    return `<li data-reveal style="--i:${i}"><p>${escapeHtml(t[key])}</p><div class="ff-direction-code"><pre class="ff-code"><code>${body}</code></pre><ff-copy text="${escapeHtml(code)}"></ff-copy></div></li>`;
   }).join('\n');
 }
 
@@ -165,10 +161,10 @@ function scope(svg, prefix) {
 }
 
 function compareTable(t) {
-  const cell = (kind, ico, text) => `<span class="ff-cell ff-${kind}"><span class="ff-mark">${icon(ico)}</span>${escapeHtml(text)}</span>`;
-  const Y = (text = t.cmp_yes) => cell('yes', 'check', text);
-  const N = (text = t.cmp_no) => cell('no', 'x', text);
-  const M = (text) => cell('mid', 'triangle-alert', text);
+  const cell = (kind, text) => `<span class="ff-cell ff-${kind}"><span class="ff-mark">${buoy(kind)}</span>${escapeHtml(text)}</span>`;
+  const Y = (text = t.cmp_yes) => cell('yes', text);
+  const N = (text = t.cmp_no) => cell('no', text);
+  const M = (text) => cell('mid', text);
   const rows = [
     [t.cmp_custom, Y(), M(t.cmp_custom_se), N()],
     [t.cmp_aggregate, Y(), Y(), N()],
@@ -208,7 +204,7 @@ function chart(title, series) {
     })
     .join('');
   const legend = series.map((s) => `<li><i style="background:${s.color}"></i>${escapeHtml(s.label)}</li>`).join('');
-  return `<figure class="ff-card ff-bench" data-reveal><figcaption><h3>${escapeHtml(title)}</h3><ul class="ff-legend">${legend}</ul></figcaption>${groups}</figure>`;
+  return `<figure class="ff-bench" data-reveal><figcaption><h3>${escapeHtml(title)}</h3><ul class="ff-legend">${legend}</ul></figcaption>${groups}</figure>`;
 }
 
 function benchCharts(t) {
@@ -235,10 +231,9 @@ function speedup() {
 }
 
 function apiCards(t) {
-  const icons = ['arrow-right', 'refresh', 'key', 'x', 'shield'];
   return API.map(
     ([signature, key], i) =>
-      `<article class="ff-card ff-api" data-reveal style="--i:${i}"><div class="ff-api-head"><span class="ff-tile ff-tile-${i % 4}">${icon(icons[i])}</span><code>${highlight(signature, 'js')}</code></div><p>${escapeHtml(t[key])}</p></article>`,
+      `<div data-reveal style="--i:${i % 2}"><dt><code>${highlight(signature, 'js')}</code></dt><dd>${escapeHtml(t[key])}</dd></div>`,
   ).join('');
 }
 
@@ -277,7 +272,7 @@ function page(lang) {
   const faq = [7, 1, 2, 3, 4, 5, 6].map((n) => ({ q: t[`faq_${n}_q`], a: t[`faq_${n}_a`] }));
   const data = {
     lang: lang.code,
-    t: Object.fromEntries(Object.entries(t).filter(([key]) => /^(play_|hero_live|hero_checks|copy|copied|theme_label|nav_language)/.test(key))),
+    t: Object.fromEntries(Object.entries(t).filter(([key]) => /^(play_|port_|hero_|copy|copied|theme_label|nav_language)/.test(key))),
     icons,
     langs: LANGS.map((l) => ({ code: l.code, label: l.label, short: l.short, href: rootPath + l.dir || './' })),
     code: [
@@ -287,6 +282,7 @@ function page(lang) {
       { id: 'classes', label: t.code_classes, html: highlight(CODE.classes, 'js'), gutter: gutter(CODE.classes) },
     ],
     faq,
+    flags: Object.fromEntries(['K', 'D', 'H', 'J'].map((letter) => [letter, flag(letter)])),
   };
   const graph = [
     {
@@ -325,18 +321,15 @@ function page(lang) {
     home: rootPath || './',
     alternates,
     redirect,
-    fontextra: lang.code === 'ja' ? '&amp;family=Noto+Sans+JP:wght@400;500;700' : '',
-    bodyfont: lang.code === 'ja' ? "'Noto Sans JP', " : '',
+    fontextra: lang.code === 'ja' ? '&amp;family=Noto+Serif+JP:wght@400;600;700' : '',
+    bodyfont: lang.code === 'ja' ? "'Noto Serif JP', " : '',
     jsonld: jsonForScript(jsonld),
     data: jsonForScript(data),
     script,
     logo,
-    heroScene: scope(heroScene(), 'hs'),
-    dockScene: scope(dockScene(), 'ds'),
-    spotChain: scope(chainSpot(), 'sc'),
-    spotStamp: scope(stampSpot(), 'st'),
-    spotShield: scope(shieldSpot(), 'sh'),
-    spotRealm: scope(realmSpot(), 'sr'),
+    heroChart: scope(heroChart({ home: escapeHtml(t.port_home), worker: escapeHtml(t.port_worker), child: escapeHtml(t.port_child), http: escapeHtml(t.port_http), queue: escapeHtml(t.port_queue), scale: escapeHtml(`${t.chart_scale}: ${gzip}`) }), 'hc'),
+    harbor: scope(harbor(), 'hb'),
+    buoyKey: `<li>${escapeHtml(t.cmp_key)}</li>` + [['yes', t.cmp_key_yes], ['no', t.cmp_key_no], ['mid', t.cmp_key_mid]].map(([kind, text]) => `<li>${buoy(kind)}${escapeHtml(text)}</li>`).join(''),
     wire: highlight(WIRE, 'js'),
     wireGutter: gutter(WIRE),
     howto: howto(t),
@@ -352,6 +345,7 @@ function page(lang) {
     speedup: speedup(),
   };
   let html = template.replace(/\{\{@icon:([\w-]+)\}\}/g, (_, name) => icon(name));
+  html = html.replace(/\{\{@flag:([A-Z])\}\}/g, (_, letter) => flag(letter));
   html = html.replace(/\{\{@(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`build-site: unknown value @${key}`);
     return values[key];
@@ -374,6 +368,7 @@ function notFound() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 | faultferry</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="/faultferry/favicon.svg" type="image/svg+xml">
 <script>
   (function () {
@@ -381,31 +376,38 @@ function notFound() {
     try { theme = localStorage.getItem('ff-theme'); } catch (e) {}
     if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = 'only ' + theme;
   })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.0/dist/monsoon.min.css">
 <style>
-  :root, [data-theme="light"] { --seed: #e5484d; --bg: #fbf6ee; --text: #22150e; --muted: #6a5546; --g1: rgb(255 150 110 / .45); --g2: rgb(92 200 214 / .35); --il-water1: #63c6d6; --il-water2: #2b8ea2; --il-spark: #e9a04f; color-scheme: light; }
-  [data-theme="dark"] { --bg: #110b08; --text: #f7ede3; --muted: #c3ad9a; --g1: rgb(229 72 77 / .3); --g2: rgb(36 140 160 / .3); --il-water1: #3aa6b9; --il-water2: #12404b; --il-spark: #ffcf8a; color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 25% 20%, var(--g1), transparent 45%), radial-gradient(circle at 80% 80%, var(--g2), transparent 45%), var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, sans-serif; text-align: center; }
+  :root, [data-theme="light"] { --seed: #c2362c; --ch-paper: #f2e8cf; --ch-sea: #d6e5dc; --ch-ink: #1c2a39; --ch-faded: #56606a; --ch-red: #c2362c; --ch-on-red: #fff; --ch-rule: rgb(28 42 57 / .2); color-scheme: only light; }
+  [data-theme="dark"] { --ch-paper: #0e1c2a; --ch-sea: #0a1520; --ch-ink: #eadfc4; --ch-faded: #9fabb1; --ch-red: #ff6a5c; --ch-on-red: #0a1520; --ch-rule: rgb(234 223 196 / .18); color-scheme: only dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background-color: var(--ch-paper); background-image: linear-gradient(var(--ch-rule) 1px, transparent 1px), linear-gradient(90deg, var(--ch-rule) 1px, transparent 1px); background-size: 160px 160px; color: var(--ch-ink); font-family: Spectral, Georgia, serif; text-align: center; }
   main { padding: 24px; }
-  svg { width: min(360px, 86vw); height: auto; overflow: visible; }
-  .il-bob { animation: bob 6s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translate(10px, -8px) rotate(2deg); } }
-  .il-spark { transform-box: fill-box; transform-origin: center; animation: tw 3s ease-in-out infinite; }
-  @keyframes tw { 50% { transform: scale(.6); opacity: .5; } }
+  svg { display: block; width: min(360px, 86vw); height: auto; margin: 0 auto; border: 1.5px solid var(--ch-ink); outline: 1px solid var(--ch-ink); outline-offset: 5px; }
+  .ch-sea { fill: var(--ch-sea); }
+  .ch-grid { stroke: var(--ch-ink); stroke-width: .6; opacity: .2; fill: none; }
+  .ch-sounding { font: italic 18px Spectral, Georgia, serif; fill: var(--ch-faded); }
+  .ch-wave { fill: none; stroke: var(--ch-ink); stroke-width: 1.4; opacity: .5; }
+  .ch-bob { animation: bob 4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -5px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-  h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 18px 0 8px; letter-spacing: -0.03em; }
-  p { color: var(--muted); }
-  :focus-visible { outline: 3px solid #e5484d; outline-offset: 3px; }
+  h1 { font: 700 clamp(2rem, 6vw, 3.2rem)/1.1 'Stardos Stencil', 'Courier New', serif; text-transform: uppercase; letter-spacing: .04em; margin: 30px 0 8px; }
+  p { color: var(--ch-faded); font-size: 1.1rem; }
+  .ff-home { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1.5px solid var(--ch-ink); background: var(--ch-red); color: var(--ch-on-red); text-decoration: none; font: 600 .8rem ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; box-shadow: 4px 4px 0 var(--ch-ink); }
+  :focus-visible { outline: 3px solid var(--ch-red); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
-  ${scope(lostScene(), 'nf')}
+  ${scope(adrift(), 'nf')}
   <h1>${escapeHtml(t.notfound_title)}</h1>
   <p>${escapeHtml(t.notfound_body)}</p>
-  <p style="margin-top: 26px"><a class="btn btn-primary" href="/faultferry/">${escapeHtml(t.notfound_home)}</a></p>
+  <p style="margin-top: 26px"><a class="ff-home" href="/faultferry/">${escapeHtml(t.notfound_home)}</a></p>
 </main>
 </body>
 </html>

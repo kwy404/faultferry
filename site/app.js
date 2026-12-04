@@ -28,6 +28,9 @@ V.component('ff-theme', {
       this.dark = !this.dark;
       const mode = this.dark ? 'dark' : 'light';
       document.documentElement.dataset.theme = mode;
+      document.documentElement.style.colorScheme = `only ${mode}`;
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = `only ${mode}`;
       store('ff-theme', mode);
     },
   },
@@ -151,7 +154,6 @@ V.component('ff-tabs', {
   },
   template: `<div class="ff-win ff-tabs">
     <div class="ff-win-bar">
-      <span class="ff-dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <div class="ff-tablist" role="tablist" aria-orientation="horizontal" @keydown="onKey($event)">
         <button v-for="(tab, i) in tabs" :key="tab.id" type="button" role="tab" :id="'tab-' + tab.id" :aria-controls="'panel-' + tab.id" :aria-selected="i === active ? 'true' : 'false'" :tabindex="i === active ? '0' : '-1'" @click="select(i)">{ tab.label }</button>
       </div>
@@ -539,18 +541,14 @@ V.component('ff-playground', {
   </div>`,
 });
 
-// ---------------------------------------------------------------- hero live demo
-// Each scenario builds a real error, sends it through serialize and
-// JSON.stringify, parses and deserializes it, then checks what came back.
-const HERO = [
+// ---------------------------------------------------------------- hero voyage
+// Each port of call builds a real error, sends it through serialize and
+// JSON.stringify, then parses and deserializes it and checks what arrived.
+const VOYAGES = [
   {
-    file: 'http.js',
-    source: `const error = new HttpError('checkout failed', 502, {
-  cause: new TypeError('fetch failed'),
-});
-
-const wire = JSON.stringify(serialize(error));
-const back = deserialize(JSON.parse(wire));`,
+    id: 'worker',
+    flag: 'K',
+    send: 'postMessage({ error: serialize(error) })',
     make() {
       const error = new HttpError('checkout failed', 502);
       Object.defineProperty(error, 'cause', { value: new TypeError('fetch failed'), writable: true, configurable: true });
@@ -563,31 +561,12 @@ const back = deserialize(JSON.parse(wire));`,
     ],
   },
   {
-    file: 'batch.js',
-    source: `const error = new AggregateError([
-  new RangeError('quota exceeded'),
-  new SyntaxError('bad row 17'),
-], 'import failed');
-
-const back = deserialize(JSON.parse(JSON.stringify(serialize(error))));`,
-    make: () => new AggregateError([new RangeError('quota exceeded'), new SyntaxError('bad row 17')], 'import failed'),
-    checks: (back) => [
-      ['back instanceof AggregateError', back instanceof AggregateError],
-      ['back.errors.length === 2', Array.isArray(back.errors) && back.errors.length === 2],
-      ['back.errors[1] instanceof SyntaxError', !!back.errors && back.errors[1] instanceof SyntaxError],
-    ],
-  },
-  {
-    file: 'cycle.js',
-    source: `const outer = new Error('job crashed');
-const inner = new Error('worker died', { cause: outer });
-outer.cause = inner; // a loop
-
-const back = deserialize(JSON.parse(JSON.stringify(serialize(outer))));`,
+    id: 'child',
+    flag: 'D',
+    send: 'process.send(serialize(error))',
     make() {
       const outer = new Error('job crashed');
-      const inner = new Error('worker died', { cause: outer });
-      outer.cause = inner;
+      outer.cause = new Error('worker died', { cause: outer });
       return outer;
     },
     checks: (back) => [
@@ -596,82 +575,130 @@ const back = deserialize(JSON.parse(JSON.stringify(serialize(outer))));`,
       ['isError(back.cause)', isError(back.cause)],
     ],
   },
+  {
+    id: 'http',
+    flag: 'H',
+    send: 'res.json(serialize(error, { stack: false }))',
+    make: () => Object.assign(new TypeError('socket hang up'), { code: 'ECONNRESET', retryable: true }),
+    checks: (back) => [
+      ['back instanceof TypeError', back instanceof TypeError],
+      ['back.code === "ECONNRESET"', back.code === 'ECONNRESET'],
+      ['back.stack === undefined', back.stack === undefined],
+    ],
+  },
+  {
+    id: 'queue',
+    flag: 'J',
+    send: 'queue.publish(JSON.stringify(serialize(error)))',
+    make: () => new AggregateError([new RangeError('quota exceeded'), new SyntaxError('bad row 17')], 'import failed'),
+    checks: (back) => [
+      ['back instanceof AggregateError', back instanceof AggregateError],
+      ['back.errors.length === 2', Array.isArray(back.errors) && back.errors.length === 2],
+      ['back.errors[1] instanceof SyntaxError', !!back.errors && back.errors[1] instanceof SyntaxError],
+    ],
+  },
 ];
 
 const gutterFor = (text) => text.split('\n').map((_, i) => i + 1).join('\n');
 
-function runHero(index) {
-  const scenario = HERO[index];
-  const wire = JSON.stringify(serialize(scenario.make(), { stack: false }), null, 2);
-  const back = deserialize(JSON.parse(wire));
+function runVoyage(index) {
+  const voyage = VOYAGES[index];
+  const text = JSON.stringify(serialize(voyage.make(), { stack: false }));
+  const back = deserialize(JSON.parse(text));
+  const pretty = JSON.stringify(JSON.parse(text), null, 2);
   return {
-    sourceHtml: highlight(scenario.source, 'js'),
-    sourceGutter: gutterFor(scenario.source),
-    wireHtml: highlight(wire, 'json'),
-    wireGutter: gutterFor(wire),
-    bytes: JSON.stringify(serialize(scenario.make(), { stack: false })).length,
-    checks: scenario.checks(back).map(([label, ok]) => ({ label, ok })),
+    send: voyage.send,
+    wireHtml: highlight(pretty, 'json'),
+    gutter: gutterFor(pretty),
+    bytes: text.length,
+    checks: voyage.checks(back).map(([label, ok]) => ({ label, ok })),
   };
 }
 
-V.component('ff-hero', {
-  state: () => ({ files: HERO.map((s) => s.file), active: 0, icons: ICONS, t: T, ...runHero(0) }),
+const MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sailTimer = 0;
+
+// Moves the ferry along a route path. Uses timers rather than animation
+// frames so a background tab still ends with the ferry in port.
+function sail(id) {
+  const chart = document.querySelector('.ch-chart');
+  if (!chart) return;
+  const ferryEl = chart.querySelector('[data-ferry]');
+  const route = chart.querySelector(`[data-route="${id}"]`);
+  chart.querySelectorAll('[data-route], [data-port]').forEach((el) => {
+    el.classList.toggle('is-active', el.dataset.route === id || el.dataset.port === id);
+  });
+  if (!ferryEl || !route) return;
+  const total = route.getTotalLength();
+  // The raft leaves just off the throw site and moors short of the port, so
+  // neither marker nor label hides under it.
+  const place = (t) => {
+    const len = 30 + (total - 84) * t;
+    const at = route.getPointAtLength(len);
+    const ahead = route.getPointAtLength(Math.min(total, len + 2));
+    const behind = route.getPointAtLength(Math.max(0, len - 2));
+    const angle = Math.max(-22, Math.min(22, (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI));
+    ferryEl.setAttribute('transform', `translate(${at.x.toFixed(1)} ${(at.y - 6).toFixed(1)}) rotate(${angle.toFixed(1)}) scale(.82)`);
+  };
+  clearTimeout(sailTimer);
+  if (!MOTION) {
+    place(1);
+    return;
+  }
+  const start = Date.now();
+  const duration = 2200;
+  const step = () => {
+    const p = Math.min(1, (Date.now() - start) / duration);
+    place(p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+    if (p < 1) sailTimer = setTimeout(step, 16);
+  };
+  step();
+}
+
+V.component('ff-voyage', {
+  state: () => ({
+    t: T,
+    icons: ICONS,
+    voyages: VOYAGES.map((v) => ({ id: v.id, label: T[`port_${v.id}`], flag: DATA.flags[v.flag] })),
+    active: 0,
+    ...runVoyage(0),
+  }),
   mounted() {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) return;
-    this.timer = setInterval(() => {
-      if (document.hidden) return;
-      this.show((this.active + 1) % HERO.length);
-    }, 5200);
+    later(() => sail(VOYAGES[0].id));
   },
   methods: {
-    show(index) {
-      this.active = index;
-      Object.assign(this, runHero(index));
-    },
     select(index, focus) {
-      clearInterval(this.timer);
-      this.show(index);
-      if (focus) later(() => this.$el.querySelectorAll('[role="tab"]')[index].focus());
+      this.active = index;
+      Object.assign(this, runVoyage(index));
+      sail(VOYAGES[index].id);
+      if (focus) later(() => this.$el.querySelectorAll('[role="radio"]')[index].focus());
     },
     onKey(event) {
-      const last = HERO.length - 1;
-      const map = { ArrowRight: this.active === last ? 0 : this.active + 1, ArrowLeft: this.active === 0 ? last : this.active - 1, Home: 0, End: last };
+      const last = VOYAGES.length - 1;
+      const next = this.active === last ? 0 : this.active + 1;
+      const prev = this.active === 0 ? last : this.active - 1;
+      const map = { ArrowRight: next, ArrowDown: next, ArrowLeft: prev, ArrowUp: prev, Home: 0, End: last };
       if (!(event.key in map)) return;
       event.preventDefault();
       this.select(map[event.key], true);
     },
   },
-  template: `<div class="ff-hero-stack">
-    <div class="ff-win ff-win-src">
-      <div class="ff-win-bar">
-        <span class="ff-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <div class="ff-tablist" role="tablist" :aria-label="t.hero_live" @keydown="onKey($event)">
-          <button v-for="(file, i) in files" :key="file" type="button" role="tab" :id="'hero-tab-' + i" aria-controls="hero-panel" :aria-selected="i === active ? 'true' : 'false'" :tabindex="i === active ? '0' : '-1'" @click="select(i)">{ file }</button>
-        </div>
-      </div>
-      <div class="ff-win-body" role="tabpanel" id="hero-panel" :aria-labelledby="'hero-tab-' + active" tabindex="0">
-        <pre class="ff-lines" aria-hidden="true" v-text="sourceGutter"></pre>
-        <pre class="ff-code"><code v-html="sourceHtml"></code></pre>
-      </div>
+  template: `<div class="ff-voyage">
+    <div class="ff-ports" role="radiogroup" :aria-label="t.hero_pick" @keydown="onKey($event)">
+      <span class="ff-ports-label" aria-hidden="true">{ t.hero_pick }</span>
+      <button v-for="(v, i) in voyages" :key="v.id" type="button" role="radio" :aria-checked="i === active ? 'true' : 'false'" :tabindex="i === active ? '0' : '-1'" @click="select(i)"><span class="ff-flagbox" v-html="v.flag"></span><span>{ v.label }</span></button>
     </div>
-    <div class="ff-win ff-win-wire" aria-live="polite">
-      <div class="ff-win-bar">
-        <span class="ff-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="ff-win-title">wire.json</span>
-        <span class="ff-live"><i aria-hidden="true"></i>{ bytes } { t.play_bytes }</span>
-      </div>
-      <div class="ff-win-body">
-        <pre class="ff-lines" aria-hidden="true" v-text="wireGutter"></pre>
-        <pre class="ff-code"><code v-html="wireHtml"></code></pre>
-      </div>
-    </div>
-    <div class="ff-hero-checks">
-      <p class="ff-hero-checks-title"><span class="ff-ico" v-html="icons.sparkles"></span>{ t.hero_checks }</p>
+    <section class="ff-manifest" :aria-label="t.hero_manifest" aria-live="polite">
+      <div class="ff-sheet-head"><span>{ t.hero_manifest }</span><span class="ff-sheet-meta">{ bytes } { t.play_bytes }</span></div>
+      <p class="ff-route-line"><span>{ t.hero_route }</span> <code v-text="send"></code></p>
+      <div class="ff-sheet-body"><pre class="ff-lines" aria-hidden="true" v-text="gutter"></pre><pre class="ff-code"><code v-html="wireHtml"></code></pre></div>
+    </section>
+    <section class="ff-log" :aria-label="t.hero_log">
+      <div class="ff-sheet-head"><span>{ t.hero_log }</span><span class="ff-sheet-meta">{ t.hero_checks }</span></div>
       <ul class="ff-checks">
         <li v-for="(check, i) in checks" :key="active + '-' + i" :class="{ 'is-ok': check.ok, 'is-bad': !check.ok }"><span class="ff-ico" v-html="check.ok ? icons.check : icons.x"></span><code v-text="check.label"></code></li>
       </ul>
-    </div>
+    </section>
   </div>`,
 });
 
@@ -733,16 +760,17 @@ if ('IntersectionObserver' in window && !still) {
   counters.forEach((el) => countObserver.observe(el));
 }
 
-// Gentle parallax on the hero stage.
-const stage = document.querySelector('.ff-stage');
-if (stage && !still) {
-  stage.addEventListener('pointermove', (event) => {
-    const rect = stage.getBoundingClientRect();
-    stage.style.setProperty('--px', ((event.clientX - rect.left) / rect.width - 0.5).toFixed(3));
-    stage.style.setProperty('--py', ((event.clientY - rect.top) / rect.height - 0.5).toFixed(3));
+// The compass needle turns toward the pointer while it is over the chart.
+const chartEl = document.querySelector('.ch-chart');
+const needle = chartEl && chartEl.querySelector('[data-needle]');
+const rose = chartEl && chartEl.querySelector('[data-compass]');
+if (chartEl && needle && rose && MOTION) {
+  chartEl.addEventListener('pointermove', (event) => {
+    const box = rose.getBoundingClientRect();
+    const angle = (Math.atan2(event.clientX - (box.left + box.width / 2), -(event.clientY - (box.top + box.height / 2))) * 180) / Math.PI;
+    needle.style.transform = `rotate(${angle.toFixed(1)}deg)`;
   });
-  stage.addEventListener('pointerleave', () => {
-    stage.style.setProperty('--px', '0');
-    stage.style.setProperty('--py', '0');
+  chartEl.addEventListener('pointerleave', () => {
+    needle.style.transform = '';
   });
 }
