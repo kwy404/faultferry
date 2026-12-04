@@ -32,7 +32,9 @@ describe('both keep the basics', () => {
 
   test('DOMException name and code', () => {
     const error = new DOMException('m', 'AbortError');
-    for (const copy of [structuredClone(error), ferry(error)]) {
+    // structuredClone keeps DOMException only from Node 22 on.
+    const copies = major >= 22 ? [structuredClone(error), ferry(error)] : [ferry(error)];
+    for (const copy of copies) {
       assert.ok(copy instanceof DOMException);
       assert.equal(copy.code, 20);
     }

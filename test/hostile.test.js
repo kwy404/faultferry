@@ -24,8 +24,10 @@ describe('hostile values given to serialize', () => {
 
   test('a throwing message getter and stack getter', () => {
     const error = new Error('x');
-    Object.defineProperty(error, 'message', { get: boom });
+    // Replace stack first: before Node 21, redefining a still lazy stack
+    // formats it, which would call the throwing message getter right here.
     Object.defineProperty(error, 'stack', { get: boom });
+    Object.defineProperty(error, 'message', { get: boom });
     const data = serialize(error);
     assert.deepEqual(data.message, { $value: 'undefined' });
     assert.equal('stack' in data, false);

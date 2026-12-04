@@ -29,7 +29,9 @@ function samples() {
     ['TypeError', new TypeError('x'), true],
     ['AggregateError', new AggregateError([]), true],
     ['subclass', new (class Sub extends RangeError {})('x'), true],
-    ['DOMException', new DOMException('x'), typeof Error.isError === 'function' ? Error.isError(new DOMException('x')) : true],
+    // DOMException carries [[ErrorData]] only from Node 22 on; before that it
+    // is a plain class whose prototype inherits from Error.prototype.
+    ['DOMException', new DOMException('x'), typeof Error.isError === 'function' ? Error.isError(new DOMException('x')) : types.isNativeError(new DOMException('x'))],
     ['vm Error', foreign.error, true],
     ['vm TypeError', foreign.type, true],
     ['custom toStringTag on a real error', new Tagged('x'), true],

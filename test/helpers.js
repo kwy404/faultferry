@@ -41,7 +41,14 @@ export function snapshot(value, options = {}, seen = new Map()) {
   for (const key of Object.getOwnPropertyNames(value)) {
     if (key === 'stack' && options.ignoreStack) continue;
     const desc = Object.getOwnPropertyDescriptor(value, key);
-    props[key] = { enumerable: desc.enumerable, value: snapshot(readSafe(value, key), options, seen) };
+    // defineProperty, so a key named __proto__ stays an own property of the
+    // snapshot instead of replacing its prototype.
+    Object.defineProperty(props, key, {
+      value: { enumerable: desc.enumerable, value: snapshot(readSafe(value, key), options, seen) },
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
   out.props = props;
   return out;
