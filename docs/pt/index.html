@@ -528,6 +528,12 @@
     [data-reveal] { opacity: 1; transform: none; }
     .ff-bar { transform: none; }
   }
+
+/* Opera GX and other forced dark modes: keep the chosen theme. !important beats inline color-scheme written by scripts. */
+:root { color-scheme: only light !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: only dark !important; } }
+:root[data-theme="light"], :root.light { color-scheme: only light !important; }
+:root[data-theme="dark"], :root.dark { color-scheme: only dark !important; }
 </style>
 </head>
 <body>
@@ -647,18 +653,18 @@
       <circle cx="430" cy="566" r="4.5" class="ch-port-dot"/>
       <text x="468" y="610" text-anchor="middle" class="ch-label">Fila</text>
     </g>
-  <g transform="translate(450 236)" data-compass><g class="ch-compass">
+  <g transform="translate(450 236)" data-compass=""><g class="ch-compass">
     <circle r="70" fill="var(--ch-paper)" fill-opacity=".55" stroke="var(--ch-ink)" stroke-width="1.2"/>
     <circle r="60" fill="none" stroke="var(--ch-ink)" stroke-width=".8"/>
     <path d="M0.0 -60.0L0.0 -68.0M5.2 -59.8L5.6 -63.8M10.4 -59.1L11.1 -63.0M15.5 -58.0L16.6 -61.8M20.5 -56.4L21.9 -60.1M25.4 -54.4L27.0 -58.0M30.0 -52.0L32.0 -55.4M34.4 -49.1L36.7 -52.4M38.6 -46.0L41.1 -49.0M42.4 -42.4L48.1 -48.1M46.0 -38.6L49.0 -41.1M49.1 -34.4L52.4 -36.7M52.0 -30.0L55.4 -32.0M54.4 -25.4L58.0 -27.0M56.4 -20.5L60.1 -21.9M58.0 -15.5L61.8 -16.6M59.1 -10.4L63.0 -11.1M59.8 -5.2L63.8 -5.6M60.0 -0.0L68.0 -0.0M59.8 5.2L63.8 5.6M59.1 10.4L63.0 11.1M58.0 15.5L61.8 16.6M56.4 20.5L60.1 21.9M54.4 25.4L58.0 27.0M52.0 30.0L55.4 32.0M49.1 34.4L52.4 36.7M46.0 38.6L49.0 41.1M42.4 42.4L48.1 48.1M38.6 46.0L41.1 49.0M34.4 49.1L36.7 52.4M30.0 52.0L32.0 55.4M25.4 54.4L27.0 58.0M20.5 56.4L21.9 60.1M15.5 58.0L16.6 61.8M10.4 59.1L11.1 63.0M5.2 59.8L5.6 63.8M0.0 60.0L0.0 68.0M-5.2 59.8L-5.6 63.8M-10.4 59.1L-11.1 63.0M-15.5 58.0L-16.6 61.8M-20.5 56.4L-21.9 60.1M-25.4 54.4L-27.0 58.0M-30.0 52.0L-32.0 55.4M-34.4 49.1L-36.7 52.4M-38.6 46.0L-41.1 49.0M-42.4 42.4L-48.1 48.1M-46.0 38.6L-49.0 41.1M-49.1 34.4L-52.4 36.7M-52.0 30.0L-55.4 32.0M-54.4 25.4L-58.0 27.0M-56.4 20.5L-60.1 21.9M-58.0 15.5L-61.8 16.6M-59.1 10.4L-63.0 11.1M-59.8 5.2L-63.8 5.6M-60.0 0.0L-68.0 0.0M-59.8 -5.2L-63.8 -5.6M-59.1 -10.4L-63.0 -11.1M-58.0 -15.5L-61.8 -16.6M-56.4 -20.5L-60.1 -21.9M-54.4 -25.4L-58.0 -27.0M-52.0 -30.0L-55.4 -32.0M-49.1 -34.4L-52.4 -36.7M-46.0 -38.6L-49.0 -41.1M-42.4 -42.4L-48.1 -48.1M-38.6 -46.0L-41.1 -49.0M-34.4 -49.1L-36.7 -52.4M-30.0 -52.0L-32.0 -55.4M-25.4 -54.4L-27.0 -58.0M-20.5 -56.4L-21.9 -60.1M-15.5 -58.0L-16.6 -61.8M-10.4 -59.1L-11.1 -63.0M-5.2 -59.8L-5.6 -63.8" stroke="var(--ch-ink)" stroke-width=".9"/>
     <path d="M0 0L-4.6 4.6L-23.7 -23.7z" fill="var(--ch-ink)"/><path d="M0 0L4.6 -4.6L-23.7 -23.7z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L0.0 8.6L-54.0 0.0z" fill="var(--ch-ink)"/><path d="M0 0L-0.0 -8.6L-54.0 0.0z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L4.6 4.6L-23.7 23.7z" fill="var(--ch-ink)"/><path d="M0 0L-4.6 -4.6L-23.7 23.7z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L8.6 -0.0L0.0 54.0z" fill="var(--ch-ink)"/><path d="M0 0L-8.6 0.0L0.0 54.0z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L4.6 -4.6L23.7 23.7z" fill="var(--ch-ink)"/><path d="M0 0L-4.6 4.6L23.7 23.7z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L0.0 -8.6L54.0 -0.0z" fill="var(--ch-ink)"/><path d="M0 0L0.0 8.6L54.0 -0.0z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L-4.6 -4.6L23.7 -23.7z" fill="var(--ch-ink)"/><path d="M0 0L4.6 4.6L23.7 -23.7z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/><path d="M0 0L-8.6 -0.0L0.0 -54.0z" fill="var(--ch-ink)"/><path d="M0 0L8.6 -0.0L0.0 -54.0z" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1"/>
     <text y="-76" text-anchor="middle" class="ch-cardinal">N</text>
-    <g class="ch-needle" data-needle>
+    <g class="ch-needle" data-needle="">
       <path d="M0 -46.44L3.7800000000000002 0L0 16.2L-3.7800000000000002 0z" fill="var(--ch-red)" stroke="var(--ch-ink)" stroke-width="1"/>
     </g>
     <circle r="4" fill="var(--ch-paper)" stroke="var(--ch-ink)" stroke-width="1.4"/>
   </g></g>
-  <g class="ch-ferry" data-ferry transform="translate(248 310) scale(.82)"><g class="ch-ferry-body">
+  <g class="ch-ferry" data-ferry="" transform="translate(248 310) scale(.82)"><g class="ch-ferry-body">
     <path d="M-62 24c10-5 20 5 30 0s20 5 30 0" class="ch-wake"/>
     <path d="M-48 10h96l-9 13h-78z" fill="var(--ch-wood)" stroke="var(--ch-ink)" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="M-30 10v13M-10 10v13M10 10v13M30 10v13" stroke="var(--ch-ink)" stroke-width="1.2" opacity=".55"/>
