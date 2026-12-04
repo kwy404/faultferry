@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 | faultferry</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="/faultferry/favicon.svg" type="image/svg+xml">
 <script>
   (function () {
@@ -12,65 +13,48 @@
     try { theme = localStorage.getItem('ff-theme'); } catch (e) {}
     if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = 'only ' + theme;
   })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.0/dist/monsoon.min.css">
 <style>
-  :root, [data-theme="light"] { --seed: #e5484d; --bg: #fbf6ee; --text: #22150e; --muted: #6a5546; --g1: rgb(255 150 110 / .45); --g2: rgb(92 200 214 / .35); --il-water1: #63c6d6; --il-water2: #2b8ea2; --il-spark: #e9a04f; color-scheme: light; }
-  [data-theme="dark"] { --bg: #110b08; --text: #f7ede3; --muted: #c3ad9a; --g1: rgb(229 72 77 / .3); --g2: rgb(36 140 160 / .3); --il-water1: #3aa6b9; --il-water2: #12404b; --il-spark: #ffcf8a; color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 25% 20%, var(--g1), transparent 45%), radial-gradient(circle at 80% 80%, var(--g2), transparent 45%), var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, sans-serif; text-align: center; }
+  :root, [data-theme="light"] { --seed: #c2362c; --ch-paper: #f2e8cf; --ch-sea: #d6e5dc; --ch-ink: #1c2a39; --ch-faded: #56606a; --ch-red: #c2362c; --ch-on-red: #fff; --ch-rule: rgb(28 42 57 / .2); color-scheme: only light; }
+  [data-theme="dark"] { --ch-paper: #0e1c2a; --ch-sea: #0a1520; --ch-ink: #eadfc4; --ch-faded: #9fabb1; --ch-red: #ff6a5c; --ch-on-red: #0a1520; --ch-rule: rgb(234 223 196 / .18); color-scheme: only dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background-color: var(--ch-paper); background-image: linear-gradient(var(--ch-rule) 1px, transparent 1px), linear-gradient(90deg, var(--ch-rule) 1px, transparent 1px); background-size: 160px 160px; color: var(--ch-ink); font-family: Spectral, Georgia, serif; text-align: center; }
   main { padding: 24px; }
-  svg { width: min(360px, 86vw); height: auto; overflow: visible; }
-  .il-bob { animation: bob 6s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translate(10px, -8px) rotate(2deg); } }
-  .il-spark { transform-box: fill-box; transform-origin: center; animation: tw 3s ease-in-out infinite; }
-  @keyframes tw { 50% { transform: scale(.6); opacity: .5; } }
+  svg { display: block; width: min(360px, 86vw); height: auto; margin: 0 auto; border: 1.5px solid var(--ch-ink); outline: 1px solid var(--ch-ink); outline-offset: 5px; }
+  .ch-sea { fill: var(--ch-sea); }
+  .ch-grid { stroke: var(--ch-ink); stroke-width: .6; opacity: .2; fill: none; }
+  .ch-sounding { font: italic 18px Spectral, Georgia, serif; fill: var(--ch-faded); }
+  .ch-wave { fill: none; stroke: var(--ch-ink); stroke-width: 1.4; opacity: .5; }
+  .ch-bob { animation: bob 4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -5px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-  h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 18px 0 8px; letter-spacing: -0.03em; }
-  p { color: var(--muted); }
-  :focus-visible { outline: 3px solid #e5484d; outline-offset: 3px; }
+  h1 { font: 700 clamp(2rem, 6vw, 3.2rem)/1.1 'Stardos Stencil', 'Courier New', serif; text-transform: uppercase; letter-spacing: .04em; margin: 30px 0 8px; }
+  p { color: var(--ch-faded); font-size: 1.1rem; }
+  .ff-home { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border: 1.5px solid var(--ch-ink); background: var(--ch-red); color: var(--ch-on-red); text-decoration: none; font: 600 .8rem ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; box-shadow: 4px 4px 0 var(--ch-ink); }
+  :focus-visible { outline: 3px solid var(--ch-red); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
-  <svg viewBox="0 0 360 240" width="360" height="240" aria-hidden="true">
-  <defs>
-    <linearGradient id="nf-crFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f6a"/><stop offset="1" stop-color="#cf343c"/></linearGradient>
-    <linearGradient id="nf-crTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a8c"/><stop offset="1" stop-color="#ff7a72"/></linearGradient>
-    <linearGradient id="nf-crSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b52a33"/><stop offset="1" stop-color="#861c24"/></linearGradient>
-    <linearGradient id="nf-wdTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c88f"/><stop offset="1" stop-color="#d69a5c"/></linearGradient>
-    <linearGradient id="nf-wdFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#8f5a2c"/></linearGradient>
-    <radialGradient id="nf-wdEnd"><stop offset="0" stop-color="#f6cf9c"/><stop offset=".55" stop-color="#e0a868"/><stop offset="1" stop-color="#a8703a"/></radialGradient>
-    <linearGradient id="nf-waveA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--il-water1)"/><stop offset="1" style="stop-color:var(--il-water2)"/></linearGradient></defs>
-  <g class="il-bob">
-    <g transform="rotate(-10 180 120)">
-  <g transform="translate(120 60) scale(0.85)">
-    <path d="M0 26 30 0h112l-30 26z" fill="url(#nf-crTop)"/>
-    <path d="M112 26 142 0v100l-30 26z" fill="url(#nf-crSide)"/>
-    <rect x="0" y="26" width="112" height="100" rx="5" fill="url(#nf-crFront)"/>
-    <path d="M6 52h100M6 100h100" stroke="#7a1c20" stroke-opacity=".35" stroke-width="3"/>
-    <path d="M10 30v92M102 30v92" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
-    <rect x="47" y="44" width="18" height="48" rx="9" fill="#fff3e3"/>
-    <circle cx="56" cy="107" r="9.5" fill="#fff3e3"/>
-    <path d="M4 30h104" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-  </g></g>
-    <g transform="rotate(28 286 150)"><rect x="262" y="140" width="52" height="20" rx="10" fill="#7fd4e2" fill-opacity=".75"/><rect x="310" y="144" width="12" height="12" rx="3" fill="#a8703a"/><rect x="272" y="146" width="26" height="8" rx="2" fill="#fff3e3"/></g>
+  <svg class="ch-adrift" viewBox="0 0 360 220" width="360" height="220" aria-hidden="true">
+  <rect width="360" height="220" class="ch-sea"/>
+  <path d="M0 40H360M0 120H360M0 200H360M90 0V220M180 0V220M270 0V220" class="ch-grid"/>
+  <text x="40" y="70" class="ch-sounding">?</text><text x="300" y="60" class="ch-sounding">?</text><text x="250" y="190" class="ch-sounding">?</text>
+  <g class="ch-bob" transform="translate(180 120) rotate(-12)">
+    <rect x="-26" y="-28" width="52" height="54" fill="var(--ch-red)" stroke="var(--ch-ink)" stroke-width="2.4"/>
+    <path d="M0 -20V2" stroke="var(--ch-paper)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="0" cy="13" r="4" fill="var(--ch-paper)"/>
   </g>
-  
-  <g class="il-pond">
-    <ellipse cx="180" cy="198" rx="160" ry="27.200000000000003" fill="url(#nf-waveA)" opacity=".35"/>
-    <ellipse cx="180" cy="190" rx="140.8" ry="19.2" fill="url(#nf-waveA)" opacity=".85"/>
-    <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" stroke-opacity=".55">
-      <path class="il-ripple" d="M80.8 188q30-10 60 0"/>
-      <path class="il-ripple d2" d="M237.6 196q24-8 48 0"/>
-      <path class="il-ripple d3" d="M164 208q20-7 40 0"/>
-    </g>
-  </g>
-  <path class="il-spark " d="M60 41q1.6199999999999999 7.38 9 9q-7.38 1.6199999999999999 -9 9q-1.6199999999999999 -7.38 -9 -9q7.38 -1.6199999999999999 9 -9z" style="fill:var(--il-spark)"/><path class="il-spark d2" d="M300 33q1.26 5.739999999999999 7 7q-5.739999999999999 1.26 -7 7q-1.26 -5.739999999999999 -7 -7q5.739999999999999 -1.26 7 -7z" style="fill:var(--il-spark)"/>
+  <path d="M110 160c14-6 28 6 42 0s28 6 42 0 28 6 42 0" class="ch-wave"/>
 </svg>
   <h1>This crate drifted off course</h1>
   <p>The page you asked for is not on this side of the river.</p>
-  <p style="margin-top: 26px"><a class="btn btn-primary" href="/faultferry/">Back to faultferry</a></p>
+  <p style="margin-top: 26px"><a class="ff-home" href="/faultferry/">Back to faultferry</a></p>
 </main>
 </body>
 </html>
