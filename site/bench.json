@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "node": "v24.16.0",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "platform": "win32 x64",
+    "date": "2026-12-04"
+  },
+  "rows": [
+    {
+      "case": "simple TypeError",
+      "faultferry serialize + stringify": 1652095.431591184,
+      "serialize-error + stringify": 892731.5853699988,
+      "faultferry parse + deserialize": 548406.9045961895,
+      "serialize-error parse + deserialize": 142815.815203659,
+      "structuredClone (no JSON)": 696924.2675629248
+    },
+    {
+      "case": "cause chain x6",
+      "faultferry serialize + stringify": 319440.1835765109,
+      "serialize-error + stringify": 159812.48668229277,
+      "faultferry parse + deserialize": 97514.96588473865,
+      "serialize-error parse + deserialize": 9865.464658452682,
+      "structuredClone (no JSON)": 192714.20483423083
+    },
+    {
+      "case": "error with props",
+      "faultferry serialize + stringify": 820547.9607283479,
+      "serialize-error + stringify": 425616.7276372906,
+      "faultferry parse + deserialize": 312850.6048500497,
+      "serialize-error parse + deserialize": 120753.22066802812,
+      "structuredClone (no JSON)": 757331.3137831632
+    },
+    {
+      "case": "AggregateError x20",
+      "faultferry serialize + stringify": 68293.4272073685,
+      "serialize-error + stringify": 40004.39056451816,
+      "faultferry parse + deserialize": 21657.310708440622,
+      "serialize-error parse + deserialize": 2563.8396061942367,
+      "structuredClone (no JSON)": 638157.6272666259
+    }
+  ]
+}
